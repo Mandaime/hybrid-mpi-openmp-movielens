@@ -1,4 +1,4 @@
-# Approche MPI — version compatible macOS
+# Approche MPI — version portable macOS / Linux
 
 Cette version est implementee en C avec MPI. Le rang principal lit les donnees
 et les diffuse aux autres rangs ; chaque rang traite ensuite une partie des
@@ -25,12 +25,17 @@ Utiliser ceux du projet d'origine dans `../memoire/20M_para/`.
 
 ## Compilation
 
-Sur macOS, installer une implementation MPI (par exemple Open MPI via
-Homebrew), puis compiler depuis ce dossier :
+Installer une implementation MPI (Open MPI ou MPICH), puis compiler depuis ce
+dossier :
 
 ```sh
-mpicc -O2 -Wl,-stack_size,0x20000000 -o method_hybrid_para method_hybrid_para.c
+make            # ou : mpicc -O2 -o method_hybrid_para method_hybrid_para.c
 ```
+
+Sur macOS uniquement, ajouter la pile de 512 Mo (le `Makefile` le fait tout
+seul) : `mpicc -O2 -Wl,-stack_size,0x20000000 -o method_hybrid_para ...`.
+Sur macOS, si `mpicc` s'appuie sur Apple clang (sans OpenMP), utiliser
+`OMPI_CC=gcc-16` (GCC Homebrew).
 
 Le parametre de pile de 512 Mo est necessaire aux tableaux statiques de cette
 version. L'executable est lance avec `mpiexec` :

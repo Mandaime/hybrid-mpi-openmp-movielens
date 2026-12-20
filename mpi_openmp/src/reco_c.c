@@ -19,6 +19,8 @@
  * Usage : mpirun -n P ./reco_c K N [UserVectors.bin] [MovieVectors.csv]
  *                                   [recent_users_seq.txt]
  */
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,5 +1,7 @@
 # Hybrid MovieLens HMM: MPI (reference) vs MPI + OpenMP
 
+<https://github.com/Mandaime/hybrid-mpi-openmp-movielens>
+
 Two C implementations of the HMM-based hybrid movie recommender of
 
 > J. Chiasseup Keudjeu, O. Kengni Ngangmo, S. Iloga, T. Bouetou Bouetou,
@@ -22,14 +24,32 @@ Two C implementations of the HMM-based hybrid movie recommender of
 | `scripts/` | build and run scripts |
 | `results/` | measured results (metrics, time, memory) |
 
-## Requirements
+## Platforms and requirements
 
-- C compiler with OpenMP, and MPI (Open MPI or MPICH)
-- Python 3 (numpy, scipy) for the reference recommendation script
+Works on Linux and macOS, with Open MPI or MPICH:
 
-On macOS, install `open-mpi` and a GCC with OpenMP (`brew install open-mpi gcc`);
-the `mpi_openmp/Makefile` picks GCC automatically. The original code needs a
-512 MB stack (`-Wl,-stack_size,0x20000000`, already in the build script).
+- C compiler with OpenMP support (gcc or clang) and an MPI implementation
+- Python 3 with numpy and scipy, for the reference recommendation script
+- On macOS, clang has no OpenMP: `mpi_openmp/Makefile` automatically picks
+  Homebrew's GCC (install `open-mpi` and `gcc` with `brew`)
+- The original code needs a 512 MB stack on macOS
+  (`-Wl,-stack_size,0x20000000`); the build script adds this flag only on
+  Darwin. Everything else is portable POSIX C + OpenMP + MPI.
+
+Installation examples:
+
+```sh
+# Debian / Ubuntu
+sudo apt install build-essential openmpi-bin libopenmpi-dev python3-numpy python3-scipy
+# Fedora
+sudo dnf install gcc openmpi openmpi-devel python3-numpy python3-scipy && module load mpi
+# macOS
+brew install open-mpi gcc && python3 -m pip install numpy scipy
+```
+
+The scripts detect the platform and the `mpirun` implementation (the
+`--oversubscribe` option is only passed when the local `mpirun` accepts it; set
+`MPIRUN=...` to force another launcher, or `PYTHON=...` for the interpreter).
 
 ## Quick start (MovieLens-20M)
 
@@ -87,12 +107,12 @@ The folder is already a git repository with an initial commit. To publish:
 
 ```sh
 cd hybrid-mpi-openmp-movielens
-git remote add origin https://github.com/<your-account>/<repo-name>.git
+git remote add origin https://github.com/Mandaime/hybrid-mpi-openmp-movielens.git
 git push -u origin main
 ```
 
 or with the GitHub CLI:
 
 ```sh
-gh repo create hybrid-mpi-openmp-movielens --public --source=. --push
+gh repo create Mandaime/hybrid-mpi-openmp-movielens --public --source=. --push
 ```
