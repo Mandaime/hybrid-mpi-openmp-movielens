@@ -16,6 +16,10 @@ Outputs (for ml-1m, additionally):
   users.data             id|gender|age|occupation|zip
   ratings_movies.csv     MovieID;UserID;Rating;Timestamp (sorted by movie, time)
 
+Download (GroupLens):
+  ml-20m: https://files.grouplens.org/datasets/movielens/ml-20m.zip
+  ml-1m : https://files.grouplens.org/datasets/movielens/ml-1m.zip
+
 Usage:
   python3 prepare_data.py --dataset ml-20m --raw /path/to/ml-20m --out data/ml-20m
   python3 prepare_data.py --dataset ml-1m  --raw /path/to/ml-1m  --out data/ml-1m

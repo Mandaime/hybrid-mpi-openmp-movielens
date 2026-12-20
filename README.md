@@ -58,8 +58,10 @@ The scripts detect the platform and the `mpirun` implementation (the
 ## Quick start (MovieLens-20M)
 
 ```sh
-# 1. download and prepare the data (ml-20m.zip from grouplens.org)
-mkdir -p data/ml-20m && cd data/ml-20m && unzip /path/to/ml-20m.zip && cd ../..
+# 1. download and prepare the data (MovieLens-20M, about 199 MB)
+mkdir -p data/ml-20m && cd data/ml-20m
+curl -LO https://files.grouplens.org/datasets/movielens/ml-20m.zip
+unzip ml-20m.zip && cd ../..
 python3 data/prepare_data.py --dataset ml-20m --raw data/ml-20m/ml-20m --out data/ml-20m
 
 # 2. build both implementations
@@ -99,8 +101,14 @@ repository.
 
 ## Data
 
-MovieLens-20M is available from the GroupLens website
-(https://grouplens.org/datasets/movielens/20m/). The data is not included here.
+MovieLens-20M is distributed by GroupLens:
+
+- dataset page: <https://grouplens.org/datasets/movielens/20m/>
+- direct download: <https://files.grouplens.org/datasets/movielens/ml-20m.zip>
+  (about 199 MB)
+
+For the 1M variant: <https://files.grouplens.org/datasets/movielens/ml-1m.zip>.
+The data is not included here.
 `data/prepare_data.py` builds `movies.data`, `ratings_users.csv` and the recent
 user sequences in the exact formats read by both implementations.
 
