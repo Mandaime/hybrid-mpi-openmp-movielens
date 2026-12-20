@@ -25,6 +25,8 @@ this research (the method itself is described in
 | `mpi_openmp/` | MPI + OpenMP implementation (`src/`, `include/`, `Makefile`, `docs/`) |
 | `scripts/` | build and run scripts |
 | `results/` | measured results (metrics, time, memory) |
+| `mpi_openmp/run_petit_test.sh` | smoke test on synthetic data (`make test`, no download) |
+| `.github/workflows/build.yml` | CI: build and smoke test on Linux and macOS |
 
 ## Platforms and requirements
 
@@ -79,15 +81,21 @@ scripts/run_reco_python.sh out/mpi_openmp 20 10 8
 | step | C + MPI (initial) | MPI + OpenMP |
 |---|---:|---:|
 | vector computation | 87–103 s | 6–7 s |
-| recommendation (C) | 165 s | 165 s |
-| **total** | **≈ 250 s** | **≈ 172 s** |
+| recommendation + metrics (C) | 165 s | 165 s |
+| **total** | **≈ 270 s** | **≈ 172 s** |
 | shared-memory data | 854 MB duplicated | 74.12 MB (one arena) |
-| peak RSS per rank | 144.2 MB | 154.0 MB (server), 20.8–21.0 MB (compute ranks) |
+| peak RSS per rank | 144.2 MB | 154.1 MB (server), 21.0 MB (compute ranks) |
 
 Metrics are identical for both implementations (precision 0.513, recall 0.113,
 F1 0.186, NDCG 0.915, RMSE 0.456, MAE 0.257); only 2 of 138 493 user
 recommendation lists differ (ties between equal importances).
-See `results/` for the full tables (all Tmax) and the C-recommendation study.
+The recommendation step alone goes from 1,950 s (Python) to 165 s (C), and the
+complete chain from 2,061 s to 171 s. See `results/` for the full tables (all
+Tmax) and the C-recommendation study.
+
+These results are described in the mémoire of MANA TCHINDEBE Étienne
+(Université de Maroua, 2024–2025), section 4.3 of which links back to this
+repository.
 
 ## Data
 
