@@ -1,0 +1,82 @@
+# Hybrid MovieLens HMM: MPI (reference) vs MPI + OpenMP
+
+Two C implementations of the HMM-based hybrid movie recommender of
+
+> J. Chiasseup Keudjeu, O. Kengni Ngangmo, S. Iloga, T. Bouetou Bouetou,
+> *Hybrid Movie Recommendation Based on Recent User Sequential Preferences and
+> Sequential Profiles Using HMMs*, IEEE Access, vol. 13, pp. 192330–192357, 2025.
+> DOI: [10.1109/ACCESS.2025.3630634](https://doi.org/10.1109/ACCESS.2025.3630634)
+
+- `mpi_original/`: the authors' original C + MPI implementation (for comparison).
+- `mpi_openmp/`: our MPI + OpenMP implementation (shared-memory arena, rewritten
+  Baum-Welch kernel, parallel data server) + the recommendation step ported to C.
+
+## Contents
+
+| path | what |
+|---|---|
+| `data/prepare_data.py` | converts raw MovieLens (20M or 1M) to the expected files |
+| `python_reference/` | the authors' Python scripts (sequence extraction, recommendation) |
+| `mpi_original/` | C + MPI implementation of the paper |
+| `mpi_openmp/` | MPI + OpenMP implementation (`src/`, `include/`, `Makefile`, `docs/`) |
+| `scripts/` | build and run scripts |
+| `results/` | measured results (metrics, time, memory) |
+
+## Requirements
+
+- C compiler with OpenMP, and MPI (Open MPI or MPICH)
+- Python 3 (numpy, scipy) for the reference recommendation script
+
+On macOS, install `open-mpi` and a GCC with OpenMP (`brew install open-mpi gcc`);
+the `mpi_openmp/Makefile` picks GCC automatically. The original code needs a
+512 MB stack (`-Wl,-stack_size,0x20000000`, already in the build script).
+
+## Quick start (MovieLens-20M)
+
+```sh
+# 1. download and prepare the data (ml-20m.zip from grouplens.org)
+mkdir -p data/ml-20m && cd data/ml-20m && unzip /path/to/ml-20m.zip && cd ../..
+python3 data/prepare_data.py --dataset ml-20m --raw data/ml-20m/ml-20m --out data/ml-20m
+
+# 2. build both implementations
+scripts/build.sh
+
+# 3. run the two approaches end to end (vectors + C recommendation)
+scripts/run_all.sh data/ml-20m 100 20 10 8
+```
+
+`run_all.sh` writes, for each approach, the vectors and prints the metrics.
+The recommendation step can also be run with the authors' Python script:
+
+```sh
+scripts/run_reco_python.sh out/mpi_openmp 20 10 8
+```
+
+## Results (MovieLens-20M, Tmax = 100, K = 20, 8 ranks)
+
+| step | C + MPI (original) | MPI + OpenMP |
+|---|---:|---:|
+| vector computation | 87–103 s | 6–7 s |
+| recommendation (C) | 165 s | 165 s |
+| **total** | **≈ 250 s** | **≈ 172 s** |
+| shared-memory data | 854 MB duplicated | 74.12 MB (one arena) |
+| peak RSS per rank | 144.2 MB | 154.0 MB (server), 20.8–21.0 MB (compute ranks) |
+
+Metrics are identical for both implementations (precision 0.513, recall 0.113,
+F1 0.186, NDCG 0.915, RMSE 0.456, MAE 0.257); only 2 of 138 493 user
+recommendation lists differ (ties between equal importances).
+See `results/` for the full tables (all Tmax) and the C-recommendation study.
+
+## Data
+
+MovieLens-20M is available from the GroupLens website
+(https://grouplens.org/datasets/movielens/20m/). The data is not included here.
+`data/prepare_data.py` builds `movies.data`, `ratings_users.csv` and the recent
+user sequences in the exact formats read by both implementations.
+
+## Attribution and licence
+
+`mpi_original/` and `python_reference/` are the original code of the authors of
+the paper above (distributed for reproducibility; cite the paper if you use it).
+The code in `mpi_openmp/` and the scripts are released under the MIT licence;
+see `LICENSE` and `NOTICE.md`.

@@ -1,0 +1,10 @@
+out/
+build/
+*.o
+*.dSYM/
+data/ml-20m/
+data/ml-1m/
+__pycache__/
+mpi_original/method_hybrid_para
+mpi_openmp/vectors_hybride
+mpi_openmp/reco_c
