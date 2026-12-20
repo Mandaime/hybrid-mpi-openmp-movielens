@@ -8,3 +8,4 @@ __pycache__/
 mpi_original/method_hybrid_para
 mpi_openmp/vectors_hybride
 mpi_openmp/reco_c
+bench/

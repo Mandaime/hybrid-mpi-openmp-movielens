@@ -1,0 +1,36 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential openmpi-bin libopenmpi-dev \
+                                  python3-numpy python3-scipy
+
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install open-mpi gcc
+          python3 -m pip install numpy scipy
+
+      - name: Build both implementations and the C recommendation
+        run: scripts/build.sh
+
+      - name: Smoke test (synthetic data, no download)
+        run: |
+          cd mpi_openmp
+          make test
