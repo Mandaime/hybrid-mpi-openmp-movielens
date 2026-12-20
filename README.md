@@ -80,3 +80,19 @@ user sequences in the exact formats read by both implementations.
 the paper above (distributed for reproducibility; cite the paper if you use it).
 The code in `mpi_openmp/` and the scripts are released under the MIT licence;
 see `LICENSE` and `NOTICE.md`.
+
+## Putting it on GitHub
+
+The folder is already a git repository with an initial commit. To publish:
+
+```sh
+cd hybrid-mpi-openmp-movielens
+git remote add origin https://github.com/<your-account>/<repo-name>.git
+git push -u origin main
+```
+
+or with the GitHub CLI:
+
+```sh
+gh repo create hybrid-mpi-openmp-movielens --public --source=. --push
+```
