@@ -4,7 +4,7 @@ set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 echo "== implementation d'origine (C + MPI) =="
-cd "$ROOT/mpi_original"
+cd "$ROOT/mpi_initial"
 STACK=""
 case "$(uname -s)" in
     Darwin) STACK="-Wl,-stack_size,0x20000000" ;;   # pile 512 Mo (macOS)

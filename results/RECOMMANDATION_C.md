@@ -38,13 +38,13 @@ départagés différemment à importance égale) ; 6 039 sur 6 040 en 1M.
 
 ## Chaîne complète sur 20M (Tmax=100, N=10)
 
-| Étape | Article (C+MPI d'origine) | Python | Hybride + C |
+| Étape | C + MPI initial | Python | Hybride + C |
 |---|---:|---:|---:|
 | vecteurs (HMM) | 103 s | (6 s hybride) | 6 s |
 | k-NN + recommandation + métriques | 1 950 s | 1 950 s | 165 s |
 | **total** | **2 061 s** | — | **171 s** |
 
-Soit **×12** par rapport au code de l'article et **×11,4** par rapport à
+Soit **×12** par rapport à l'implémentation MPI initiale et **×11,4** par rapport à
 l'hybride avec recommandation Python. Les métriques restent identiques.
 
 ## Limites
