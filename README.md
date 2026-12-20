@@ -105,18 +105,10 @@ released under the MIT licence (see `LICENSE`). The recommendation method itself
 use the method. The Python scripts in `python_reference/` are included for
 reproducibility. See `NOTICE.md`.
 
-## Putting it on GitHub
+## Repository
 
-The folder is already a git repository with an initial commit. To publish:
-
-```sh
-cd hybrid-mpi-openmp-movielens
-git remote add origin https://github.com/Mandaime/hybrid-mpi-openmp-movielens.git
-git push -u origin main
-```
-
-or with the GitHub CLI:
+Published at <https://github.com/Mandaime/hybrid-mpi-openmp-movielens>.
 
 ```sh
-gh repo create Mandaime/hybrid-mpi-openmp-movielens --public --source=. --push
+git clone https://github.com/Mandaime/hybrid-mpi-openmp-movielens.git
 ```
