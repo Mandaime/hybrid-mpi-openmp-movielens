@@ -29,6 +29,7 @@ int hmm_work_init(HmmWork *w, int max_t)
     w->ANum   = (double *)mem_alloc(sizeof(double) * HMM_MAX_STATES * HMM_MAX_STATES, "ANum");
     w->BNum   = (double *)mem_alloc(sizeof(double) * HMM_MAX_STATES * HMM_MAX_SYMBOLS, "BNum");
     w->GSum   = (double *)mem_alloc(sizeof(double) * HMM_MAX_STATES, "GSum");
+    w->ASum   = (double *)mem_alloc(sizeof(double) * HMM_MAX_STATES, "ASum");
     w->Row    = (double *)mem_alloc(sizeof(double) * HMM_MAX_STATES, "Row");
     w->Seq    = (int *)   mem_alloc(sizeof(int)    * (size_t)max_t, "Seq");
     w->FwCalls = 0;
@@ -48,6 +49,7 @@ void hmm_work_free(HmmWork *w)
     mem_free(w->ANum,   dt * HMM_MAX_STATES * HMM_MAX_STATES);
     mem_free(w->BNum,   dt * HMM_MAX_STATES * HMM_MAX_SYMBOLS);
     mem_free(w->GSum,   dt * HMM_MAX_STATES);
+    mem_free(w->ASum,   dt * HMM_MAX_STATES);
     mem_free(w->Row,    dt * HMM_MAX_STATES);
     mem_free(w->Seq,    it * (size_t)w->MaxT);
     memset(w, 0, sizeof(*w));
@@ -373,7 +375,7 @@ static void hmm_backward(const HmmLite *l, const int *obs, int T,
             for (j = 0; j < N; j++) {
                 s += ai[j] * l->B[j][o] * bn[j];
             }
-            bt[i] = ct * s;
+            bt[i] = (ct > 0.0) ? (s / ct) : 0.0;
         }
     }
 }
@@ -399,7 +401,7 @@ static void hmm_em_step(const HmmLite *cur, const int *obs, int T,
 
     for (k = 0; k < (size_t)N * (size_t)N; k++) w->ANum[k] = 0.0;
     for (k = 0; k < (size_t)N * (size_t)M; k++) w->BNum[k] = 0.0;
-    for (i = 0; i < N; i++) w->GSum[i] = 0.0;
+    for (i = 0; i < N; i++) { w->GSum[i] = 0.0; w->ASum[i] = 0.0; }
 
     /* --- Gamma : accumulation directe de la mise a jour de B --- */
     for (t = 0; t < T; t++) {
@@ -418,6 +420,7 @@ static void hmm_em_step(const HmmLite *cur, const int *obs, int T,
         for (i = 0; i < N; i++) {
             const double g = w->Row[i] * inv;
             w->GSum[i] += g;
+            if (t < T - 1) w->ASum[i] += g;   /* denominateur de A : t = 1..T-1 */
             w->BNum[IDX2(i, o, M)] += g;
             if (t == 0) {
                 cand->Pi[i] = g;
@@ -454,8 +457,9 @@ static void hmm_em_step(const HmmLite *cur, const int *obs, int T,
     cand->M = M;
     for (i = 0; i < N; i++) {
         const double denom = w->GSum[i] + HMM_MIN_DOUBLE;
+        const double denomA = w->ASum[i] + HMM_MIN_DOUBLE;
         for (j = 0; j < N; j++) {
-            cand->A[i][j] = w->ANum[IDX2(i, j, N)] / denom;
+            cand->A[i][j] = w->ANum[IDX2(i, j, N)] / denomA;
         }
         for (j = 0; j < M; j++) {
             cand->B[i][j] = w->BNum[IDX2(i, j, M)] / denom;

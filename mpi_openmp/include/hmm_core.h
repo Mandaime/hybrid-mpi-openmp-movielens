@@ -66,7 +66,8 @@ typedef struct HmmWork {
     double *C;           /* MaxT  facteurs d'echelle                   */
     double *ANum;        /* N x N  accumulateur de Xi                  */
     double *BNum;        /* N x M  accumulateur de Gamma par symbole   */
-    double *GSum;        /* N      somme des Gamma par etat            */
+    double *GSum;        /* N      somme des Gamma par etat (t=1..T)   */
+    double *ASum;        /* N      somme des Gamma par etat (t=1..T-1) */
     double *Row;         /* N      ligne de travail (gamma)            */
     int    *Seq;         /* MaxT   sequence d'observations             */
     long    FwCalls;     /* statistiques                               */

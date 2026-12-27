@@ -19,8 +19,6 @@
  * Usage : mpirun -n P ./reco_c K N [UserVectors.bin] [MovieVectors.csv]
  *                                   [recent_users_seq.txt]
  */
-#define _POSIX_C_SOURCE 200809L
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -363,7 +361,7 @@ static int cmp_cand(const void *a, const void *b)
     return 0;
 }
 
-#define N_MAX_REC 16
+#define N_MAX_REC 64
 
 static void process_users(const UserVecs *uv, const MovieVecs *mv, const Seqs *sq,
                           const Neigh *nn, int32_t u0, int32_t u1, int K, int N,
